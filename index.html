@@ -102,20 +102,27 @@
       <!-- TARJETA CONTROL DE QUINCENA -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Control de Quincena</span>
-          <button onclick="openQuincenaModal()" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Editar</button>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Control de Quincena</span>
+            <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium" id="quincenaPeriodLabel">Periodo sin definir</p>
+          </div>
+          <button onclick="openQuincenaModal()" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Editar</button>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Disponible Real</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Disponible Libre</p>
             <p class="text-xl font-bold text-emerald-600 dark:text-emerald-400 money" id="quincenaDisponible">$0</p>
             <p class="text-[10px] text-slate-400 mt-0.5">de <span class="money" id="quincenaTotalLabel">$0</span></p>
           </div>
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Presupuesto Diario</p>
             <p class="text-xl font-bold text-indigo-600 dark:text-indigo-400 money" id="presupuestoDiario">$0</p>
-            <p class="text-[10px] text-slate-400 mt-0.5"><span id="diasRestantesLabel">15</span> días restantes</p>
+            <p class="text-[10px] text-slate-400 mt-0.5"><span id="diasRestantesLabel">15</span> días para cierre</p>
           </div>
+        </div>
+        <div id="scheduledSummaryBar" class="hidden px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between text-[11px]">
+          <span class="text-amber-600 dark:text-amber-300 font-medium">⏳ Apartado en gastos programados:</span>
+          <span class="font-bold text-amber-600 dark:text-amber-300" id="scheduledTotalLabel">$0</span>
         </div>
         <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
           <div id="quincenaBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
@@ -148,7 +155,7 @@
       <!-- GRÁFICA DE GASTOS POR CATEGORÍA -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Distribución de Gastos</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Distribución de Quincena</h3>
           <span class="text-xs font-bold money" id="totalGastadoLabel">$0</span>
         </div>
         <div class="h-44 flex items-center justify-center">
@@ -156,10 +163,10 @@
         </div>
       </div>
 
-      <!-- ÚLTIMOS MOVIMIENTOS -->
+      <!-- MOVIMIENTOS DE LA QUINCENA (PAGADOS Y PROGRAMADOS) -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Movimientos Recientes</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Movimientos y Apartados</h3>
           <button onclick="resetQuincenaExpenses()" class="text-[11px] text-rose-500 font-medium">Nuevo corte</button>
         </div>
         <div id="transactionsList" class="space-y-2.5 text-sm"></div>
@@ -236,49 +243,72 @@
     </div>
   </nav>
 
-  <!-- MODAL: NUEVO GASTO -->
+  <!-- MODAL: NUEVO GASTO / GASTO UBICADO CON FECHA -->
   <div id="expenseModal" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Registrar Gasto</h3>
+        <h3 class="font-bold text-base">Registrar o Apartar Gasto</h3>
         <button onclick="closeModal('expenseModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
-        <input type="text" id="expTitle" placeholder="Concepto (ej. Súper, Gasolina, Café)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-        <input type="number" id="expAmount" placeholder="Monto ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input type="text" id="expTitle" placeholder="Concepto (ej. Luz, Internet, Súper, Gasolina)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-400">Monto ($)</label>
+            <input type="number" id="expAmount" placeholder="0.00" class="w-full mt-0.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400">Fecha del gasto</label>
+            <input type="date" id="expDateInput" class="w-full mt-0.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <select id="expCategory" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-            <option value="Comida">🍔 Comida</option>
-            <option value="Hormiga">🐜 Gasto Hormiga</option>
-            <option value="Transporte">⛽ Transporte</option>
             <option value="Servicios">💡 Servicios / Fijos</option>
+            <option value="Comida">🍔 Comida / Súper</option>
+            <option value="Transporte">⛽ Transporte</option>
+            <option value="Hormiga">🐜 Gasto Hormiga</option>
             <option value="Gustos">🛍️ Gustos / Otros</option>
           </select>
           <select id="expMethod" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></select>
         </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
+          <input type="checkbox" id="expScheduled" class="w-4 h-4 accent-amber-500" />
+          <div>
+            <p class="text-xs font-semibold text-amber-700 dark:text-amber-300">⏳ Gasto ubicado / programado (aún no pagado)</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Aparta el dinero de tu quincena desde hoy; se cargará a tu tarjeta hasta que lo marques pagado.</p>
+          </div>
+        </label>
       </div>
-      <button onclick="saveExpense()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Movimiento</button>
+      <button onclick="saveExpense()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar en Quincena</button>
     </div>
   </div>
 
-  <!-- MODAL: CONFIGURAR QUINCENA -->
+  <!-- MODAL: CONFIGURAR PERIODO DE QUINCENA -->
   <div id="quincenaModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Configurar Quincena</h3>
+        <h3 class="font-bold text-base">Periodo e Ingreso de Quincena</h3>
         <button onclick="closeModal('quincenaModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
         <div>
-          <label class="text-xs text-slate-400">Ingreso libre de la quincena ($)</label>
+          <label class="text-xs text-slate-400">Ingreso neto de esta quincena ($)</label>
           <input type="number" id="inpQuincenaTotal" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         </div>
-        <div>
-          <label class="text-xs text-slate-400">Días restantes para próximo pago</label>
-          <input type="number" id="inpDiasRestantes" min="1" max="31" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">Fecha inicio quincena</label>
+            <input type="date" id="inpQuincenaStart" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Fecha fin / próximo pago</label>
+            <input type="date" id="inpQuincenaEnd" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+          </div>
         </div>
+        <p class="text-[11px] text-slate-400">Los días restantes y tu presupuesto diario se calcularán automáticamente desde hoy hasta tu fecha fin.</p>
       </div>
-      <button onclick="saveQuincena()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Actualizar Quincena</button>
+      <button onclick="saveQuincena()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Periodo</button>
     </div>
   </div>
 
@@ -438,9 +468,31 @@
     let chartInstance = null;
     let pinBuffer = "";
 
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function getDefaultPeriod() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d = now.getDate();
+      const pad = (n) => String(n).padStart(2, "0");
+      if (d <= 15) {
+        return { start: `${y}-${pad(m + 1)}-01`, end: `${y}-${pad(m + 1)}-15` };
+      } else {
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        return { start: `${y}-${pad(m + 1)}-16`, end: `${y}-${pad(m + 1)}-${pad(lastDay)}` };
+      }
+    }
+
+    const defaultPeriod = getDefaultPeriod();
     const defaultState = {
       quincenaTotal: 10000,
-      diasRestantes: 15,
+      quincenaStart: defaultPeriod.start,
+      quincenaEnd: defaultPeriod.end,
       expenses: [],
       cards: [
         { id: "c1", alias: "BBVA Azul", last4: "4512", limit: 25000, cutoff: 18, payDay: 8, balance: 3200, color: "from-blue-700 to-blue-900" },
@@ -460,7 +512,14 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          quincenaStart: parsed.quincenaStart || defaultPeriod.start,
+          quincenaEnd: parsed.quincenaEnd || defaultPeriod.end
+        };
       } catch {
         return structuredClone(defaultState);
       }
@@ -521,7 +580,13 @@
           }
           unsubscribeSnapshot = onSnapshot(userDocRef, (docSnap) => {
             if (docSnap.exists()) {
-              state = { ...defaultState, ...docSnap.data() };
+              const data = docSnap.data();
+              state = {
+                ...defaultState,
+                ...data,
+                quincenaStart: data.quincenaStart || defaultPeriod.start,
+                quincenaEnd: data.quincenaEnd || defaultPeriod.end
+              };
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               renderAll();
               setCloudStatus("Nube Activa", "emerald");
@@ -565,10 +630,28 @@
       alert("UID copiado al portapapeles: " + currentUser.uid);
     };
 
-    // RENDERIZADO GENERAL
+    // UTILIDADES DE FECHA Y FORMATO
     function formatMoney(val) {
       if (privacyMode) return "••••";
       return "$" + Number(val || 0).toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function formatShortDate(isoStr) {
+      if (!isoStr) return "";
+      if (!isoStr.includes("-")) return isoStr;
+      const [y, m, d] = isoStr.split("-");
+      const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+      return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]}`;
+    }
+
+    function calcRemainingDays(endISO) {
+      if (!endISO) return 15;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [y, m, d] = endISO.split("-").map(Number);
+      const endDate = new Date(y, m - 1, d);
+      const diff = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24)) + 1;
+      return Math.max(1, diff);
     }
 
     function renderAll() {
@@ -581,17 +664,30 @@
     }
 
     function renderQuincenaAndHormiga() {
-      const totalSpent = state.expenses.reduce((sum, e) => sum + Number(e.amount), 0);
-      const disponible = Math.max(0, state.quincenaTotal - totalSpent);
-      const dias = Math.max(1, Number(state.diasRestantes || 1));
+      const totalCommitted = state.expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+      const scheduledTotal = state.expenses
+        .filter(e => e.status === "scheduled")
+        .reduce((sum, e) => sum + Number(e.amount), 0);
+
+      const disponible = Math.max(0, state.quincenaTotal - totalCommitted);
+      const dias = calcRemainingDays(state.quincenaEnd);
       const diario = disponible / dias;
       const pct = state.quincenaTotal > 0 ? Math.min(100, Math.max(0, (disponible / state.quincenaTotal) * 100)) : 0;
 
+      document.getElementById("quincenaPeriodLabel").textContent = `Del ${formatShortDate(state.quincenaStart)} al ${formatShortDate(state.quincenaEnd)}`;
       document.getElementById("quincenaDisponible").textContent = formatMoney(disponible);
       document.getElementById("quincenaTotalLabel").textContent = formatMoney(state.quincenaTotal);
       document.getElementById("presupuestoDiario").textContent = formatMoney(diario);
       document.getElementById("diasRestantesLabel").textContent = dias;
-      document.getElementById("totalGastadoLabel").textContent = formatMoney(totalSpent);
+      document.getElementById("totalGastadoLabel").textContent = formatMoney(totalCommitted);
+
+      const schedBar = document.getElementById("scheduledSummaryBar");
+      if (scheduledTotal > 0) {
+        schedBar.classList.remove("hidden");
+        document.getElementById("scheduledTotalLabel").textContent = formatMoney(scheduledTotal);
+      } else {
+        schedBar.classList.add("hidden");
+      }
 
       const bar = document.getElementById("quincenaBar");
       bar.style.width = pct + "%";
@@ -645,22 +741,35 @@
     function renderTransactions() {
       const list = document.getElementById("transactionsList");
       if (!state.expenses.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aún no hay gastos registrados en esta quincena.</p>`;
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aún no hay gastos registrados o apartados en esta quincena.</p>`;
         return;
       }
 
-      list.innerHTML = state.expenses.slice().reverse().map((e) => `
-        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800/80 last:border-0">
-          <div>
-            <p class="font-medium text-xs">${e.category === "Hormiga" ? "🐜 " : ""}${e.title}</p>
-            <p class="text-[10px] text-slate-400">${e.category} · ${e.method} · ${e.date}</p>
+      const sorted = state.expenses.slice().sort((a, b) => {
+        if (a.status === "scheduled" && b.status !== "scheduled") return -1;
+        if (a.status !== "scheduled" && b.status === "scheduled") return 1;
+        return (b.date || "").localeCompare(a.date || "");
+      });
+
+      list.innerHTML = sorted.map((e) => {
+        const isScheduled = e.status === "scheduled";
+        return `
+          <div class="flex items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/80 last:border-0 gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="font-medium text-xs truncate">${e.category === "Hormiga" ? "🐜 " : ""}${e.title}</p>
+                ${isScheduled ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-300 font-semibold">⏳ Programado</span>` : ""}
+              </div>
+              <p class="text-[10px] text-slate-400">${formatShortDate(e.date)} · ${e.category} · ${e.method}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-xs ${isScheduled ? "text-amber-500" : "text-rose-500"}">-${formatMoney(e.amount)}</span>
+              ${isScheduled ? `<button onclick="markExpensePaid('${e.id}')" title="Marcar como pagado" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-500 text-[10px] font-semibold">Pagar</button>` : ""}
+              <button onclick="deleteExpense('${e.id}')" class="text-slate-400 hover:text-rose-500 text-xs px-1">✕</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2.5">
-            <span class="font-bold text-xs text-rose-500">-${formatMoney(e.amount)}</span>
-            <button onclick="deleteExpense('${e.id}')" class="text-slate-400 hover:text-rose-500 text-xs">✕</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function calcFinancingDays(cutoffDay) {
@@ -798,7 +907,11 @@
       renderAll();
     };
 
-    window.openExpenseModal = () => document.getElementById("expenseModal").classList.remove("hidden");
+    window.openExpenseModal = () => {
+      document.getElementById("expDateInput").value = getTodayISO();
+      document.getElementById("expScheduled").checked = false;
+      document.getElementById("expenseModal").classList.remove("hidden");
+    };
     window.openCardModal = () => document.getElementById("cardModal").classList.remove("hidden");
     window.openInvestModal = () => document.getElementById("investModal").classList.remove("hidden");
     window.openGoalModal = () => document.getElementById("goalModal").classList.remove("hidden");
@@ -808,7 +921,8 @@
     };
     window.openQuincenaModal = () => {
       document.getElementById("inpQuincenaTotal").value = state.quincenaTotal;
-      document.getElementById("inpDiasRestantes").value = state.diasRestantes;
+      document.getElementById("inpQuincenaStart").value = state.quincenaStart || defaultPeriod.start;
+      document.getElementById("inpQuincenaEnd").value = state.quincenaEnd || defaultPeriod.end;
       document.getElementById("quincenaModal").classList.remove("hidden");
     };
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
@@ -816,8 +930,10 @@
     window.saveExpense = () => {
       const title = document.getElementById("expTitle").value.trim();
       const amount = parseFloat(document.getElementById("expAmount").value);
+      const dateVal = document.getElementById("expDateInput").value || getTodayISO();
       const category = document.getElementById("expCategory").value;
       const method = document.getElementById("expMethod").value;
+      const isScheduled = document.getElementById("expScheduled").checked;
 
       if (!title || isNaN(amount) || amount <= 0) return alert("Ingresa un concepto y monto válido.");
 
@@ -827,15 +943,27 @@
         amount,
         category,
         method,
-        date: new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" })
+        date: dateVal,
+        status: isScheduled ? "scheduled" : "paid"
       });
 
-      const card = state.cards.find(c => c.alias === method);
-      if (card) card.balance = Number(card.balance) + amount;
+      if (!isScheduled) {
+        const card = state.cards.find(c => c.alias === method);
+        if (card) card.balance = Number(card.balance) + amount;
+      }
 
       document.getElementById("expTitle").value = "";
       document.getElementById("expAmount").value = "";
       closeModal("expenseModal");
+      persistState();
+    };
+
+    window.markExpensePaid = (id) => {
+      const item = state.expenses.find(e => e.id === id);
+      if (!item || item.status !== "scheduled") return;
+      item.status = "paid";
+      const card = state.cards.find(c => c.alias === item.method);
+      if (card) card.balance = Number(card.balance) + Number(item.amount);
       persistState();
     };
 
@@ -846,14 +974,15 @@
         amount,
         category: "Hormiga",
         method: "Débito / Efectivo",
-        date: new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" })
+        date: getTodayISO(),
+        status: "paid"
       });
       persistState();
     };
 
     window.deleteExpense = (id) => {
       const item = state.expenses.find(e => e.id === id);
-      if (item) {
+      if (item && item.status !== "scheduled") {
         const card = state.cards.find(c => c.alias === item.method);
         if (card) card.balance = Math.max(0, Number(card.balance) - Number(item.amount));
       }
@@ -862,17 +991,20 @@
     };
 
     window.resetQuincenaExpenses = () => {
-      if (confirm("¿Limpiar los gastos de esta quincena para iniciar un nuevo periodo?")) {
-        state.expenses = [];
+      if (confirm("¿Iniciar nueva quincena? Se conservarán tus gastos programados pendientes y se limpiarán los ya pagados.")) {
+        state.expenses = state.expenses.filter(e => e.status === "scheduled");
         persistState();
       }
     };
 
     window.saveQuincena = () => {
       const total = parseFloat(document.getElementById("inpQuincenaTotal").value);
-      const dias = parseInt(document.getElementById("inpDiasRestantes").value, 10);
+      const startVal = document.getElementById("inpQuincenaStart").value;
+      const endVal = document.getElementById("inpQuincenaEnd").value;
+
       if (!isNaN(total) && total >= 0) state.quincenaTotal = total;
-      if (!isNaN(dias) && dias >= 1) state.diasRestantes = dias;
+      if (startVal) state.quincenaStart = startVal;
+      if (endVal) state.quincenaEnd = endVal;
       closeModal("quincenaModal");
       persistState();
     };
