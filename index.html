@@ -196,25 +196,45 @@
       <div id="cardsContainer" class="space-y-3"></div>
     </section>
 
-    <!-- VISTA 3: METAS E INVERSIONES -->
+    <!-- VISTA 3: METAS E INVERSIONES CON GRÁFICA DE PROGRESO -->
     <section id="view-invest" class="space-y-4 hidden">
-      <!-- RESUMEN PORTAFOLIO -->
-      <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Patrimonio Invertido</span>
-          <button onclick="openInvestModal()" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">+ Agregar</button>
+      <!-- GRÁFICA DE EVOLUCIÓN MENSUAL DEL AHORRO (ESTILO BARRAS MORADAS) -->
+      <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Evolución de Ahorro e Inversión</span>
+            <p class="text-2xl font-bold text-purple-600 dark:text-purple-400 money mt-0.5" id="totalWealth">$0</p>
+            <p class="text-[11px] text-slate-400" id="quincenalSavingsPace">Plan quincenal activo: $0 / quincena</p>
+          </div>
+          <span class="text-[10px] px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-500 dark:text-purple-300 font-semibold">Últimos 7 meses</span>
         </div>
-        <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 money" id="totalInvested">$0</p>
-        <div id="investmentsList" class="mt-3 space-y-2.5"></div>
+        <div class="h-44 pt-2">
+          <canvas id="savingsHistoryChart"></canvas>
+        </div>
       </div>
 
-      <!-- METAS DE AHORRO -->
+      <!-- METAS DE AHORRO CON APORTE QUINCENAL -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Metas de Ahorro</span>
-          <button onclick="openGoalModal()" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">+ Nueva Meta</button>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Metas de Ahorro</span>
+            <p class="text-[11px] text-slate-400">Total en metas: <strong class="text-slate-700 dark:text-slate-200 money" id="totalGoalsSaved">$0</strong></p>
+          </div>
+          <button onclick="openGoalModal()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">+ Nueva Meta</button>
         </div>
         <div id="goalsList" class="space-y-3"></div>
+      </div>
+
+      <!-- RESUMEN PORTAFOLIO DE INVERSIÓN -->
+      <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Patrimonio Invertido</span>
+            <p class="text-lg font-bold text-emerald-600 dark:text-emerald-400 money" id="totalInvested">$0</p>
+          </div>
+          <button onclick="openInvestModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">+ Agregar</button>
+        </div>
+        <div id="investmentsList" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -238,7 +258,7 @@
       </button>
       <button onclick="switchTab('invest')" id="nav-invest" class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs gap-1">
         <span class="text-lg">📈</span>
-        <span>Inversiones</span>
+        <span>Ahorro e Inv.</span>
       </button>
     </div>
   </nav>
@@ -259,7 +279,7 @@
           </div>
           <div>
             <label class="text-[10px] text-slate-400">Fecha del gasto</label>
-            <input type="date" id="expDateInput" class="w-full mt-0.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+            <input type="date" id="expDateInput" class="w-full mt-0.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -299,11 +319,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-xs text-slate-400">Fecha inicio quincena</label>
-            <input type="date" id="inpQuincenaStart" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+            <input type="date" id="inpQuincenaStart" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
           </div>
           <div>
             <label class="text-xs text-slate-400">Fecha fin / próximo pago</label>
-            <input type="date" id="inpQuincenaEnd" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+            <input type="date" id="inpQuincenaEnd" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
           </div>
         </div>
         <p class="text-[11px] text-slate-400">Los días restantes y tu presupuesto diario se calcularán automáticamente desde hoy hasta tu fecha fin.</p>
@@ -365,11 +385,11 @@
         <input type="number" id="invAmount" placeholder="Monto actual ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input type="text" id="invRate" placeholder="Rendimiento anual est. (ej. 10.5%)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
-      <button onclick="saveInvestment()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Inversión</button>
+      <button onclick="saveInvestment()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Guardar Inversión</button>
     </div>
   </div>
 
-  <!-- MODAL: META -->
+  <!-- MODAL: NUEVA META DE AHORRO CON APORTE QUINCENAL -->
   <div id="goalModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
@@ -377,11 +397,27 @@
         <button onclick="closeModal('goalModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
-        <input type="text" id="goalName" placeholder="Nombre de la meta (ej. Fondo Emergencia, Viaje)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-        <input type="number" id="goalSaved" placeholder="Ahorro inicial ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-        <input type="number" id="goalTarget" placeholder="Monto objetivo ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <div>
+          <label class="text-[11px] text-slate-400">¿Para qué es este ahorro?</label>
+          <input type="text" id="goalName" placeholder="Ej. Viaje, Fondo Emergencia, Auto, Tatuaje" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Cantidad objetivo ($)</label>
+            <input type="number" id="goalTarget" placeholder="50000" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Ahorro inicial ($)</label>
+            <input type="number" id="goalSaved" placeholder="500" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">¿Cuánto ingresarás por quincena? ($)</label>
+          <input type="number" id="goalQuincenal" placeholder="Ej. 1500" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <p class="text-[10px] text-slate-400 mt-1">Calcularemos en automático en cuántas quincenas y en qué fecha lograrás tu meta.</p>
+        </div>
       </div>
-      <button onclick="saveGoal()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Meta</button>
+      <button onclick="saveGoal()" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm">Guardar Meta</button>
     </div>
   </div>
 
@@ -466,12 +502,17 @@
     let unsubscribeSnapshot = null;
     let privacyMode = false;
     let chartInstance = null;
+    let savingsChartInstance = null;
     let pinBuffer = "";
 
     function getTodayISO() {
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
       return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function getCurrentMonthKey() {
+      return getTodayISO().slice(0, 7); // YYYY-MM
     }
 
     function getDefaultPeriod() {
@@ -498,34 +539,54 @@
         { id: "c1", alias: "BBVA Azul", last4: "4512", limit: 25000, cutoff: 18, payDay: 8, balance: 3200, color: "from-blue-700 to-blue-900" },
         { id: "c2", alias: "Nu Crédito", last4: "8890", limit: 15000, cutoff: 5, payDay: 25, balance: 1450, color: "from-purple-600 to-indigo-900" }
       ],
-      investments: [
-        { id: "i1", name: "Nu Cajita 24/7", amount: 12000, rate: "12.0% anual" }
-      ],
+      investments: [],
       goals: [
-        { id: "g1", name: "Fondo de Emergencia", saved: 8500, target: 30000 }
+        { id: "g1", name: "Viaje", saved: 500, target: 50000, quincenalAmount: 1500 }
       ],
+      savingsHistory: {},
       updatedAt: Date.now()
     };
 
     let state = loadLocalState();
 
+    function syncCurrentMonthSnapshot() {
+      if (!state.savingsHistory || typeof state.savingsHistory !== "object") {
+        state.savingsHistory = {};
+      }
+      const totalGoals = (state.goals || []).reduce((s, g) => s + Number(g.saved || 0), 0);
+      const totalInv = (state.investments || []).reduce((s, i) => s + Number(i.amount || 0), 0);
+      state.savingsHistory[getCurrentMonthKey()] = totalGoals + totalInv;
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) {
+          const init = structuredClone(defaultState);
+          init.savingsHistory[getCurrentMonthKey()] = 500;
+          return init;
+        }
         const parsed = JSON.parse(raw);
-        return {
+        const merged = {
           ...defaultState,
           ...parsed,
           quincenaStart: parsed.quincenaStart || defaultPeriod.start,
-          quincenaEnd: parsed.quincenaEnd || defaultPeriod.end
+          quincenaEnd: parsed.quincenaEnd || defaultPeriod.end,
+          savingsHistory: parsed.savingsHistory || {}
         };
+        const totalNow = (merged.goals || []).reduce((s, g) => s + Number(g.saved || 0), 0) +
+                         (merged.investments || []).reduce((s, i) => s + Number(i.amount || 0), 0);
+        if (!merged.savingsHistory[getCurrentMonthKey()] && totalNow > 0) {
+          merged.savingsHistory[getCurrentMonthKey()] = totalNow;
+        }
+        return merged;
       } catch {
         return structuredClone(defaultState);
       }
     }
 
     async function persistState() {
+      syncCurrentMonthSnapshot();
       state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
@@ -585,8 +646,10 @@
                 ...defaultState,
                 ...data,
                 quincenaStart: data.quincenaStart || defaultPeriod.start,
-                quincenaEnd: data.quincenaEnd || defaultPeriod.end
+                quincenaEnd: data.quincenaEnd || defaultPeriod.end,
+                savingsHistory: data.savingsHistory || {}
               };
+              syncCurrentMonthSnapshot();
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               renderAll();
               setCloudStatus("Nube Activa", "emerald");
@@ -652,6 +715,14 @@
       const endDate = new Date(y, m - 1, d);
       const diff = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24)) + 1;
       return Math.max(1, diff);
+    }
+
+    function estimateCompletionDate(quincenasLeft) {
+      if (quincenasLeft <= 0) return "¡Meta cumplida!";
+      const targetDate = new Date();
+      targetDate.setDate(targetDate.getDate() + quincenasLeft * 15);
+      const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+      return `${months[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
     }
 
     function renderAll() {
@@ -732,6 +803,65 @@
             legend: {
               position: "right",
               labels: { color: "#94a3b8", boxWidth: 10, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderSavingsHistoryChart() {
+      const ctx = document.getElementById("savingsHistoryChart");
+      if (!ctx) return;
+
+      const monthNames = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+      const now = new Date();
+      const labels = [];
+      const values = [];
+      const bgColors = [];
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const yrShort = String(d.getFullYear()).slice(-2);
+        labels.push(`${monthNames[d.getMonth()]} ${yrShort}`);
+        values.push(Number(state.savingsHistory?.[key] || 0));
+        bgColors.push(i === 0 ? "#9333ea" : "#4c1d95");
+      }
+
+      if (savingsChartInstance) savingsChartInstance.destroy();
+      savingsChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 8,
+            borderSkipped: false,
+            barPercentage: 0.72,
+            categoryPercentage: 0.85
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => privacyMode ? " ••••" : " $" + Number(ctx.raw).toLocaleString("es-MX")
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: { color: "#94a3b8", font: { size: 10, weight: "bold" } }
+            },
+            y: {
+              display: false,
+              beginAtZero: true
             }
           }
         }
@@ -841,42 +971,73 @@
 
     function renderInvestmentsAndGoals() {
       const totalInv = state.investments.reduce((s, i) => s + Number(i.amount), 0);
+      const totalGoals = state.goals.reduce((s, g) => s + Number(g.saved), 0);
+      const totalQuincenalPlan = state.goals.reduce((s, g) => s + Number(g.quincenalAmount || 0), 0);
+
       document.getElementById("totalInvested").textContent = formatMoney(totalInv);
+      document.getElementById("totalGoalsSaved").textContent = formatMoney(totalGoals);
+      document.getElementById("totalWealth").textContent = formatMoney(totalInv + totalGoals);
+      document.getElementById("quincenalSavingsPace").textContent = totalQuincenalPlan > 0
+        ? `Plan quincenal activo: ${formatMoney(totalQuincenalPlan)} / quincena`
+        : "Define tu aporte quincenal en tus metas";
 
-      document.getElementById("investmentsList").innerHTML = state.investments.map(i => `
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
-          <div>
-            <p class="text-xs font-bold">${i.name}</p>
-            <p class="text-[10px] text-emerald-500">${i.rate}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold">${formatMoney(i.amount)}</span>
-            <button onclick="deleteInvestment('${i.id}')" class="text-slate-400 text-xs">✕</button>
-          </div>
-        </div>
-      `).join("");
+      renderSavingsHistoryChart();
 
-      document.getElementById("goalsList").innerHTML = state.goals.map(g => {
-        const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
-        return `
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold">${g.name}</span>
-              <span class="text-xs font-semibold text-indigo-500">${pct}%</span>
+      if (!state.investments.length) {
+        document.getElementById("investmentsList").innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Aún no has agregado instrumentos de inversión.</p>`;
+      } else {
+        document.getElementById("investmentsList").innerHTML = state.investments.map(i => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+            <div>
+              <p class="text-xs font-bold">${i.name}</p>
+              <p class="text-[10px] text-emerald-500">${i.rate}</p>
             </div>
-            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-              <div class="bg-indigo-600 h-full" style="width: ${pct}%"></div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">${formatMoney(i.amount)}</span>
+              <button onclick="deleteInvestment('${i.id}')" class="text-slate-400 text-xs">✕</button>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
-              <span>${formatMoney(g.saved)} / ${formatMoney(g.target)}</span>
-              <div class="flex gap-2">
-                <button onclick="addGoalFunds('${g.id}')" class="text-indigo-500 font-semibold">+ Abonar</button>
-                <button onclick="deleteGoal('${g.id}')" class="text-rose-400">✕</button>
+          </div>
+        `).join("");
+      }
+
+      if (!state.goals.length) {
+        document.getElementById("goalsList").innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Crea una meta para proyectar tu ahorro quincenal.</p>`;
+      } else {
+        document.getElementById("goalsList").innerHTML = state.goals.map(g => {
+          const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+          const remaining = Math.max(0, Number(g.target) - Number(g.saved));
+          const qAmt = Number(g.quincenalAmount || 0);
+          const qLeft = qAmt > 0 ? Math.ceil(remaining / qAmt) : 0;
+          const etaText = remaining === 0
+            ? "¡Objetivo alcanzado!"
+            : qAmt > 0
+              ? `${formatMoney(qAmt)}/qna · Faltan ${qLeft} quincenas (${estimateCompletionDate(qLeft)})`
+              : "Sin cuota quincenal definida";
+
+          return `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2.5 border border-slate-200/60 dark:border-slate-700/50">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-sm font-bold">${g.name}</span>
+                  <p class="text-[11px] text-purple-600 dark:text-purple-400 font-medium">${etaText}</p>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300">${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                <span class="font-medium">${formatMoney(g.saved)} / ${formatMoney(g.target)}</span>
+                <div class="flex items-center gap-2">
+                  ${qAmt > 0 && remaining > 0 ? `<button onclick="quickAddQuincenalGoal('${g.id}')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-semibold">+ ${formatMoney(qAmt)}</button>` : ""}
+                  <button onclick="addGoalFunds('${g.id}')" class="text-indigo-500 font-semibold">+ Otro monto</button>
+                  <button onclick="deleteGoal('${g.id}')" class="text-rose-400 pl-1">✕</button>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
     }
 
     function populateMethodSelect() {
@@ -894,6 +1055,7 @@
           ? "flex flex-col items-center justify-center text-indigo-600 dark:text-indigo-400 font-semibold text-xs gap-1"
           : "flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs gap-1";
       });
+      if (tab === "invest") renderSavingsHistoryChart();
     };
 
     window.toggleTheme = () => {
@@ -1060,18 +1222,30 @@
 
     window.saveGoal = () => {
       const name = document.getElementById("goalName").value.trim();
-      const saved = parseFloat(document.getElementById("goalSaved").value) || 0;
       const target = parseFloat(document.getElementById("goalTarget").value);
-      if (!name || isNaN(target) || target <= 0) return;
-      state.goals.push({ id: "g_" + Date.now(), name, saved, target });
+      const saved = parseFloat(document.getElementById("goalSaved").value) || 0;
+      const quincenalAmount = parseFloat(document.getElementById("goalQuincenal").value) || 0;
+      if (!name || isNaN(target) || target <= 0) return alert("Ingresa el motivo y la cantidad objetivo.");
+      state.goals.push({ id: "g_" + Date.now(), name, saved, target, quincenalAmount });
+      document.getElementById("goalName").value = "";
+      document.getElementById("goalTarget").value = "";
+      document.getElementById("goalSaved").value = "";
+      document.getElementById("goalQuincenal").value = "";
       closeModal("goalModal");
+      persistState();
+    };
+
+    window.quickAddQuincenalGoal = (id) => {
+      const goal = state.goals.find(g => g.id === id);
+      if (!goal || !goal.quincenalAmount) return;
+      goal.saved += Number(goal.quincenalAmount);
       persistState();
     };
 
     window.addGoalFunds = (id) => {
       const goal = state.goals.find(g => g.id === id);
       if (!goal) return;
-      const amount = parseFloat(prompt(`¿Cuánto deseas abonar a "${goal.name}"?`));
+      const amount = parseFloat(prompt(`¿Cuánto deseas abonar a "${goal.name}"?`, goal.quincenalAmount || ""));
       if (!isNaN(amount) && amount > 0) {
         goal.saved += amount;
         persistState();
