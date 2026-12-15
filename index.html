@@ -36,11 +36,11 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
 
-  <!-- PANTALLA BLOQUEO POR NIP -->
-  <div id="pinScreen" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col items-center justify-center p-6 hidden">
-    <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center mb-4 text-3xl">🔒</div>
-    <h2 class="text-xl font-bold mb-1">Mi Wallet Finanzas</h2>
-    <p class="text-xs text-slate-400 mb-6">Ingresa tu NIP de 4 dígitos</p>
+  <!-- PANTALLA CARPETA SEGURA (PROTEGE WALLET, AHORRO E INVERSIONES) -->
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md text-white flex flex-col items-center justify-center p-6 hidden">
+    <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center mb-4 text-3xl">🛡️</div>
+    <h2 class="text-xl font-bold mb-1">Carpeta Segura</h2>
+    <p id="pinSubtitle" class="text-xs text-slate-400 mb-6 text-center max-w-[250px]">Ingresa tu NIP de 4 dígitos para acceder a Wallet, Ahorro e Inversiones</p>
     <div class="flex gap-3 mb-6" id="pinDots">
       <span class="w-3.5 h-3.5 rounded-full border border-slate-600"></span>
       <span class="w-3.5 h-3.5 rounded-full border border-slate-600"></span>
@@ -62,6 +62,7 @@
       <button onclick="pressPin('0')" class="h-14 rounded-2xl bg-slate-900 border border-slate-800 text-xl font-semibold active:bg-indigo-600">0</button>
       <button onclick="backspacePin()" class="h-14 rounded-2xl bg-slate-900/50 text-sm text-slate-400">⌫</button>
     </div>
+    <button onclick="cancelPinToHome()" class="mt-6 text-xs text-slate-400 hover:text-white underline">Volver a Inicio</button>
   </div>
 
   <!-- HEADER SUPERIOR -->
@@ -77,7 +78,7 @@
       <div class="flex items-center gap-1.5">
         <button onclick="togglePrivacy()" title="Modo Privacidad" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-sm" id="btnPrivacy">👁️</button>
         <button onclick="toggleTheme()" title="Cambiar Tema" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-sm" id="btnTheme">☀️</button>
-        <button onclick="lockApp()" title="Bloquear con NIP" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-sm">🔒</button>
+        <button onclick="lockVault()" title="Cerrar Carpeta Segura" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-sm" id="btnLockVault">🔒</button>
         <button onclick="openSettingsModal()" title="Ajustes y Firebase" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-sm">⚙️</button>
       </div>
     </div>
@@ -97,7 +98,7 @@
       </button>
     </div>
 
-    <!-- VISTA 1: INICIO Y QUINCENA -->
+    <!-- VISTA 1: INICIO Y QUINCENA (SIEMPRE ACCESIBLE) -->
     <section id="view-home" class="space-y-4">
       <!-- TARJETA CONTROL DE QUINCENA -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
@@ -146,9 +147,9 @@
         </div>
         <div class="grid grid-cols-4 gap-1.5 pt-1">
           <button onclick="quickHormiga('Café', 65)" class="py-2 px-1 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-[11px] font-medium active:scale-95">☕ $65</button>
-          <button onclick="quickHormiga('Oxxo / Snack', 45)" class="py-2 px-1 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-[11px] font-medium active:scale-95">🏪 $45</button>
+          <button onclick="quickHormiga('Oxxo / snack', 45)" class="py-2 px-1 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-[11px] font-medium active:scale-95">🏪 $45</button>
           <button onclick="quickHormiga('Antojo', 80)" class="py-2 px-1 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-[11px] font-medium active:scale-95">🌮 $80</button>
-          <button onclick="quickHormiga('Propina / Envío', 40)" class="py-2 px-1 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-[11px] font-medium active:scale-95">🛵 $40</button>
+          <button onclick="quickHormiga('Propina / envío', 40)" class="py-2 px-1 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-[11px] font-medium active:scale-95">🛵 $40</button>
         </div>
       </div>
 
@@ -173,7 +174,7 @@
       </div>
     </section>
 
-    <!-- VISTA 2: WALLET DE TARJETAS -->
+    <!-- VISTA 2: WALLET DE TARJETAS (PROTEGIDA) -->
     <section id="view-wallet" class="space-y-4 hidden">
       <!-- RECOMENDACIÓN AUTOMÁTICA DEL DÍA -->
       <div class="p-4 rounded-3xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md">
@@ -189,14 +190,14 @@
 
       <div class="flex items-center justify-between">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mis Tarjetas y Líneas</h3>
-        <button onclick="openCardModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Nueva Tarjeta</button>
+        <button onclick="openCardModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Nueva tarjeta</button>
       </div>
 
       <!-- LISTA DE TARJETAS ESTILO WALLET -->
       <div id="cardsContainer" class="space-y-3"></div>
     </section>
 
-    <!-- VISTA 3: AHORRO (METAS + GRÁFICA DE PROGRESO) -->
+    <!-- VISTA 3: AHORRO (PROTEGIDA) -->
     <section id="view-savings" class="space-y-4 hidden">
       <!-- GRÁFICA DE EVOLUCIÓN MENSUAL DEL AHORRO -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
@@ -220,13 +221,13 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mis Metas de Ahorro</span>
             <p class="text-[11px] text-slate-400">Proyección automática según tu aporte quincenal</p>
           </div>
-          <button onclick="openGoalModal()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">+ Nueva Meta</button>
+          <button onclick="openGoalModal()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">+ Nueva meta</button>
         </div>
         <div id="goalsList" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- VISTA 4: INVERSIONES (PORTAFOLIO INDEPENDIENTE) -->
+    <!-- VISTA 4: INVERSIONES (PROTEGIDA) -->
     <section id="view-invest" class="space-y-4 hidden">
       <!-- RESUMEN Y GRÁFICA DE PORTAFOLIO DE INVERSIÓN -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
@@ -236,7 +237,7 @@
             <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 money mt-0.5" id="totalInvested">$0</p>
             <p class="text-[11px] text-slate-400" id="investCountLabel">0 instrumentos activos</p>
           </div>
-          <button onclick="openInvestModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Nueva Inversión</button>
+          <button onclick="openInvestModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Nueva inversión</button>
         </div>
         <div class="h-44 flex items-center justify-center pt-1">
           <canvas id="investmentsChart"></canvas>
@@ -259,7 +260,7 @@
     +
   </button>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR (4 PESTAÑAS SEPARADAS) -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (CON INDICADOR DE CARPETA SEGURA) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
     <div class="max-w-md mx-auto grid grid-cols-4 h-16">
       <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center text-indigo-600 dark:text-indigo-400 font-semibold text-[11px] gap-1">
@@ -268,15 +269,15 @@
       </button>
       <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-[11px] gap-1">
         <span class="text-lg">💳</span>
-        <span>Wallet</span>
+        <span class="flex items-center gap-0.5">Wallet <span class="vault-lock-icon text-[9px]">🔒</span></span>
       </button>
       <button onclick="switchTab('savings')" id="nav-savings" class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-[11px] gap-1">
         <span class="text-lg">🎯</span>
-        <span>Ahorro</span>
+        <span class="flex items-center gap-0.5">Ahorro <span class="vault-lock-icon text-[9px]">🔒</span></span>
       </button>
       <button onclick="switchTab('invest')" id="nav-invest" class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-[11px] gap-1">
         <span class="text-lg">📈</span>
-        <span>Inversiones</span>
+        <span class="flex items-center gap-0.5">Inversiones <span class="vault-lock-icon text-[9px]">🔒</span></span>
       </button>
     </div>
   </nav>
@@ -346,7 +347,7 @@
     </div>
   </div>
 
-  <!-- MODAL: AGREGAR / EDITAR TARJETA CON COLORES PERSONALIZADOS POR MARCA -->
+  <!-- MODAL: AGREGAR / EDITAR TARJETA -->
   <div id="cardModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -395,7 +396,6 @@
             <option value="negro-titanio">⚫ Negro titanio</option>
           </select>
         </div>
-        <!-- VISTA PREVIA DEL DISEÑO DE TARJETA -->
         <div id="cardStylePreview" class="p-3.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all">
           <span>Vista previa del plástico</span>
           <span>•••• 1234</span>
@@ -421,7 +421,7 @@
     </div>
   </div>
 
-  <!-- MODAL: NUEVA META DE AHORRO CON APORTE QUINCENAL -->
+  <!-- MODAL: NUEVA META DE AHORRO -->
   <div id="goalModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
@@ -452,7 +452,7 @@
     </div>
   </div>
 
-  <!-- MODAL: AJUSTES, SEGURIDAD Y FIREBASE -->
+  <!-- MODAL: AJUSTES, CARPETA SEGURA Y FIREBASE -->
   <div id="settingsModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -477,12 +477,15 @@
         </div>
       </div>
 
-      <!-- CAMBIAR NIP -->
+      <!-- CONFIGURAR NIP DE CARPETA SEGURA -->
       <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold">Bloqueo rápido por NIP</p>
-          <label class="text-xs flex items-center gap-1.5">
-            <input type="checkbox" id="togglePinCheck" onchange="togglePinEnabled()" /> Activo
+          <div>
+            <p class="text-xs font-bold">🛡️ Carpeta Segura (Wallet, Ahorro, Inv.)</p>
+            <p class="text-[10px] text-slate-400">Pide NIP al abrir pestañas privadas; Inicio queda libre.</p>
+          </div>
+          <label class="text-xs flex items-center gap-1.5 shrink-0">
+            <input type="checkbox" id="togglePinCheck" onchange="togglePinEnabled()" /> Activa
           </label>
         </div>
         <div class="flex gap-2">
@@ -528,6 +531,12 @@
     const STORAGE_KEY = "mi_wallet_finanzas_v2";
     const PIN_KEY = "mi_wallet_pin";
     const PIN_ENABLED_KEY = "mi_wallet_pin_enabled";
+    const PROTECTED_TABS = ["wallet", "savings", "invest"];
+
+    // Activar Carpeta Segura por defecto la primera vez (NIP inicial: 1234)
+    if (localStorage.getItem(PIN_ENABLED_KEY) === null) {
+      localStorage.setItem(PIN_ENABLED_KEY, "true");
+    }
 
     let currentUser = null;
     let unsubscribeSnapshot = null;
@@ -536,8 +545,9 @@
     let savingsChartInstance = null;
     let investmentsChartInstance = null;
     let pinBuffer = "";
+    let isVaultUnlocked = false;
+    let pendingTargetTab = null;
 
-    // NORMALIZACIÓN DE TEXTO: Primera letra mayúscula y las demás minúsculas
     function formatSentenceCase(str) {
       if (!str) return "";
       const clean = String(str).trim().replace(/\s+/g, " ");
@@ -545,7 +555,6 @@
       return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
     }
 
-    // CLASIFICADOR AUTOMÁTICO EN SEGUNDO PLANO POR MOTIVO O HISTORIAL
     function autoClassifyExpense(rawTitle) {
       const normalized = (rawTitle || "")
         .toLowerCase()
@@ -555,13 +564,11 @@
 
       if (!normalized) return "Gustos";
 
-      // 1. Revisa si el usuario ya registró un concepto igual antes
       const pastMatch = (state.expenses || []).find(
         (e) => (e.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === normalized
       );
       if (pastMatch && pastMatch.category) return pastMatch.category;
 
-      // 2. Reglas inteligentes por palabras clave en México
       const rules = [
         {
           category: "Transporte",
@@ -590,7 +597,6 @@
       return "Gustos";
     }
 
-    // CATÁLOGO DE TEMAS VISUALES POR MARCA DE TARJETA
     const CARD_THEMES = {
       "banamex-switch": {
         card: "bg-gradient-to-br from-[#002D72] via-[#0072CE] to-[#E31837] text-white border border-sky-300/30",
@@ -927,6 +933,23 @@
       return `${months[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
     }
 
+    function updateVaultIndicators() {
+      const enabled = isVaultProtected();
+      const locked = enabled && !isVaultUnlocked;
+      document.querySelectorAll(".vault-lock-icon").forEach(el => {
+        if (!enabled) {
+          el.textContent = "";
+        } else {
+          el.textContent = locked ? "🔒" : "🔓";
+        }
+      });
+      const lockBtn = document.getElementById("btnLockVault");
+      if (lockBtn) {
+        lockBtn.textContent = locked ? "🔒" : "🔓";
+        lockBtn.title = locked ? "Carpeta Segura cerrada" : "Cerrar Carpeta Segura ahora";
+      }
+    }
+
     function renderAll() {
       renderQuincenaAndHormiga();
       renderChart();
@@ -935,6 +958,7 @@
       renderSavingsView();
       renderInvestmentsView();
       populateMethodSelect();
+      updateVaultIndicators();
     }
 
     function renderQuincenaAndHormiga() {
@@ -1301,8 +1325,8 @@
       sel.innerHTML = `<option value="Débito / efectivo">💵 Débito / efectivo</option>${cardOptions}`;
     }
 
-    // ACCIONES DE USUARIO
-    window.switchTab = (tab) => {
+    // NAVEGACIÓN CON CARPETA SEGURA PARA WALLET, AHORRO E INVERSIONES
+    function applyTabChange(tab) {
       ["home", "wallet", "savings", "invest"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const nav = document.getElementById(`nav-${t}`);
@@ -1312,6 +1336,18 @@
       });
       if (tab === "savings") renderSavingsHistoryChart();
       if (tab === "invest") renderInvestmentsChart();
+      updateVaultIndicators();
+    }
+
+    window.switchTab = (tab) => {
+      if (PROTECTED_TABS.includes(tab) && isVaultProtected() && !isVaultUnlocked) {
+        pendingTargetTab = tab;
+        const tabLabels = { wallet: "Wallet", savings: "Ahorro", invest: "Inversiones" };
+        document.getElementById("pinSubtitle").textContent = `Ingresa tu NIP de 4 dígitos para abrir ${tabLabels[tab]}`;
+        openPinPrompt();
+        return;
+      }
+      applyTabChange(tab);
     };
 
     window.toggleTheme = () => {
@@ -1391,7 +1427,7 @@
     window.openInvestModal = () => document.getElementById("investModal").classList.remove("hidden");
     window.openGoalModal = () => document.getElementById("goalModal").classList.remove("hidden");
     window.openSettingsModal = () => {
-      document.getElementById("togglePinCheck").checked = localStorage.getItem(PIN_ENABLED_KEY) === "true";
+      document.getElementById("togglePinCheck").checked = isVaultProtected();
       document.getElementById("settingsModal").classList.remove("hidden");
     };
     window.openQuincenaModal = () => {
@@ -1592,16 +1628,37 @@
       persistState();
     };
 
-    // SEGURIDAD NIP Y RESPALDOS
+    // SEGURIDAD CARPETA SEGURA (NIP) Y RESPALDOS
     function getSavedPin() {
       return localStorage.getItem(PIN_KEY) || "1234";
     }
 
-    window.lockApp = () => {
+    function isVaultProtected() {
+      return localStorage.getItem(PIN_ENABLED_KEY) === "true";
+    }
+
+    function openPinPrompt() {
       pinBuffer = "";
       updatePinDots();
       document.getElementById("pinError").textContent = "";
       document.getElementById("pinScreen").classList.remove("hidden");
+    }
+
+    window.cancelPinToHome = () => {
+      pinBuffer = "";
+      pendingTargetTab = null;
+      document.getElementById("pinScreen").classList.add("hidden");
+      applyTabChange("home");
+    };
+
+    window.lockVault = () => {
+      if (!isVaultProtected()) {
+        localStorage.setItem(PIN_ENABLED_KEY, "true");
+      }
+      isVaultUnlocked = false;
+      pendingTargetTab = null;
+      document.getElementById("pinScreen").classList.add("hidden");
+      applyTabChange("home");
     };
 
     window.pressPin = (digit) => {
@@ -1610,8 +1667,12 @@
       updatePinDots();
       if (pinBuffer.length === 4) {
         if (pinBuffer === getSavedPin()) {
+          isVaultUnlocked = true;
           document.getElementById("pinScreen").classList.add("hidden");
           pinBuffer = "";
+          const destination = pendingTargetTab || "wallet";
+          pendingTargetTab = null;
+          applyTabChange(destination);
         } else {
           document.getElementById("pinError").textContent = "NIP incorrecto";
           pinBuffer = "";
@@ -1635,6 +1696,8 @@
     window.togglePinEnabled = () => {
       const enabled = document.getElementById("togglePinCheck").checked;
       localStorage.setItem(PIN_ENABLED_KEY, enabled ? "true" : "false");
+      if (enabled) isVaultUnlocked = false;
+      updateVaultIndicators();
     };
 
     window.updatePin = () => {
@@ -1642,9 +1705,11 @@
       if (!/^\d{4}$/.test(val)) return alert("El NIP debe ser de exactamente 4 números.");
       localStorage.setItem(PIN_KEY, val);
       localStorage.setItem(PIN_ENABLED_KEY, "true");
+      isVaultUnlocked = false;
       document.getElementById("togglePinCheck").checked = true;
       document.getElementById("newPinInput").value = "";
-      alert("NIP actualizado correctamente.");
+      updateVaultIndicators();
+      alert("NIP de Carpeta Segura actualizado.");
     };
 
     window.exportBackup = () => {
@@ -1674,10 +1739,8 @@
       reader.readAsText(file);
     };
 
-    if (localStorage.getItem(PIN_ENABLED_KEY) === "true") {
-      lockApp();
-    }
-
+    // Inicia siempre en Inicio con Carpeta Segura activa
+    applyTabChange("home");
     renderAll();
   </script>
 </body>
