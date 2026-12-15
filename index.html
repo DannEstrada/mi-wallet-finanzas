@@ -188,7 +188,7 @@
       </div>
 
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mis Tarjetas</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mis Tarjetas y Líneas</h3>
         <button onclick="openCardModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Nueva Tarjeta</button>
       </div>
 
@@ -198,7 +198,7 @@
 
     <!-- VISTA 3: AHORRO (METAS + GRÁFICA DE PROGRESO) -->
     <section id="view-savings" class="space-y-4 hidden">
-      <!-- GRÁFICA DE EVOLUCIÓN MENSUAL DEL AHORRO (ESTILO BARRAS MORADAS) -->
+      <!-- GRÁFICA DE EVOLUCIÓN MENSUAL DEL AHORRO -->
       <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-start justify-between">
           <div>
@@ -350,18 +350,19 @@
     </div>
   </div>
 
-  <!-- MODAL: NUEVA TARJETA -->
+  <!-- MODAL: AGREGAR / EDITAR TARJETA CON COLORES PERSONALIZADOS POR MARCA -->
   <div id="cardModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Agregar Tarjeta (Solo Alias y Cortes)</h3>
+        <h3 class="font-bold text-base" id="cardModalTitle">Agregar Tarjeta (Solo Alias y Cortes)</h3>
         <button onclick="closeModal('cardModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <p class="text-[11px] text-slate-400">Por seguridad nunca ingreses los 16 dígitos ni el CVV.</p>
+      <input type="hidden" id="editingCardId" value="" />
       <div class="space-y-3">
-        <input type="text" id="cardAlias" placeholder="Alias (ej. BBVA Azul, Nu, Amex)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input type="text" id="cardAlias" oninput="updateCardPreview()" placeholder="Alias (ej. Banamex Switch, Nu, DiDi, BanCoppel)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="cardLast4" maxlength="4" placeholder="Últimos 4 dígitos" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <input type="text" id="cardLast4" oninput="updateCardPreview()" maxlength="4" placeholder="Últimos 4 dígitos" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input type="number" id="cardLimit" placeholder="Límite crédito ($)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -378,14 +379,31 @@
             <input type="number" id="cardBalance" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
         </div>
-        <select id="cardColor" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-          <option value="from-blue-700 to-blue-900">Azul Bancario</option>
-          <option value="from-purple-600 to-indigo-900">Morado Fintech</option>
-          <option value="from-rose-600 to-red-900">Rojo Clásico</option>
-          <option value="from-amber-500 to-yellow-700">Dorado</option>
-          <option value="from-slate-700 to-slate-950">Negro Titanio</option>
-          <option value="from-emerald-600 to-teal-900">Verde Esmeralda</option>
-        </select>
+        <div>
+          <label class="text-[10px] text-slate-400">Diseño / Color de Tarjeta</label>
+          <select id="cardColor" onchange="updateCardPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+            <option value="banamex-switch">🔷 Banamex Switch — Azul Marino / Cian / Rojo</option>
+            <option value="nu-morada">🟣 Nu — Morada</option>
+            <option value="didi-dorada-naranja">🟠 DiDi — Dorada / Naranja</option>
+            <option value="bancoppel-azul-metalico">🔵 BanCoppel — Azul Metálico</option>
+            <option value="klar-verde-transparencia">🟢 Klar — Verde Transparencia</option>
+            <option value="mp-negra-celeste">💠 Mercado Pago — Negra / Azul Celeste</option>
+            <option value="coppel-amarilla">🟡 Departamental Coppel — Amarilla</option>
+            <option value="liverpool-rosa">🌸 Departamental Liverpool — Rosa</option>
+            <option value="amazon-carne-azul">📦 Amazon (Simulada) — Carne y Azul</option>
+            <option value="mp-dept-carne-azul">🛒 Mercado Pago Dept. (Simulada) — Carne y Azul</option>
+            <option value="plata-naranja-plata">🥈 Banco Plata — Naranja / Plata</option>
+            <option value="cpm-verde-blanco">🏦 Caja Popular Mexicana (Préstamos) — Verde / Blanco</option>
+            <option value="azul-bancario">🏦 Azul Bancario Clásico (BBVA / Banamex)</option>
+            <option value="rojo-clasico">🔴 Rojo Clásico (Santander / HSBC)</option>
+            <option value="negro-titanio">⚫ Negro Titanio</option>
+          </select>
+        </div>
+        <!-- VISTA PREVIA DEL DISEÑO DE TARJETA -->
+        <div id="cardStylePreview" class="p-3.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all">
+          <span>Vista previa del plástico</span>
+          <span>•••• 1234</span>
+        </div>
       </div>
       <button onclick="saveCard()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Tarjeta</button>
     </div>
@@ -524,6 +542,126 @@
     let investmentsChartInstance = null;
     let pinBuffer = "";
 
+    // CATÁLOGO DE TEMAS VISUALES POR MARCA DE TARJETA
+    const CARD_THEMES = {
+      "banamex-switch": {
+        card: "bg-gradient-to-br from-[#002D72] via-[#0072CE] to-[#E31837] text-white border border-sky-300/30",
+        track: "bg-black/30",
+        bar: "bg-cyan-300",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      },
+      "nu-morada": {
+        card: "bg-gradient-to-br from-[#820AD1] via-[#6D07B2] to-[#460475] text-white",
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      },
+      "didi-dorada-naranja": {
+        card: "bg-gradient-to-br from-[#F59E0B] via-[#F97316] to-[#EA580C] text-white",
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/25 text-white",
+        btn: "bg-white/25 hover:bg-white/35 text-white"
+      },
+      "bancoppel-azul-metalico": {
+        card: "bg-gradient-to-br from-[#1E40AF] via-[#0284C7] to-[#172554] text-white border border-sky-300/30",
+        track: "bg-black/30",
+        bar: "bg-sky-200",
+        badge: "bg-sky-300/20 text-sky-100",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      },
+      "klar-verde-transparencia": {
+        card: "bg-gradient-to-br from-emerald-500/80 via-teal-600/75 to-slate-900/90 backdrop-blur-md text-white border border-emerald-300/40",
+        track: "bg-black/30",
+        bar: "bg-emerald-300",
+        badge: "bg-emerald-400/25 text-emerald-100",
+        btn: "bg-emerald-400/25 hover:bg-emerald-400/35 text-white"
+      },
+      "mp-negra-celeste": {
+        card: "bg-gradient-to-br from-slate-950 via-[#0F172A] to-[#0284C7] text-white border border-sky-400/30",
+        track: "bg-white/15",
+        bar: "bg-sky-400",
+        badge: "bg-sky-400/20 text-sky-200",
+        btn: "bg-sky-400/20 hover:bg-sky-400/30 text-white"
+      },
+      "coppel-amarilla": {
+        card: "bg-gradient-to-br from-[#FDE047] via-[#FACC15] to-[#EAB308] text-slate-950",
+        track: "bg-slate-950/15",
+        bar: "bg-slate-950",
+        badge: "bg-slate-950/15 text-slate-950",
+        btn: "bg-slate-950/15 hover:bg-slate-950/25 text-slate-950"
+      },
+      "liverpool-rosa": {
+        card: "bg-gradient-to-br from-[#EC4899] via-[#DB2777] to-[#9D174D] text-white",
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      },
+      "amazon-carne-azul": {
+        card: "bg-gradient-to-br from-[#F5D0B5] via-[#E8B896] to-[#1E3A8A] text-slate-950",
+        track: "bg-slate-950/20",
+        bar: "bg-blue-950",
+        badge: "bg-blue-950/85 text-white",
+        btn: "bg-blue-950/85 hover:bg-blue-950 text-white"
+      },
+      "mp-dept-carne-azul": {
+        card: "bg-gradient-to-br from-[#F8DEC8] via-[#E9C5A8] to-[#0284C7] text-slate-950",
+        track: "bg-slate-950/20",
+        bar: "bg-sky-900",
+        badge: "bg-sky-900/85 text-white",
+        btn: "bg-sky-900/85 hover:bg-sky-900 text-white"
+      },
+      "plata-naranja-plata": {
+        card: "bg-gradient-to-br from-[#FF5500] via-[#EA580C] to-[#94A3B8] text-white border border-slate-200/30",
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/25 text-white",
+        btn: "bg-white/25 hover:bg-white/35 text-white"
+      },
+      "cpm-verde-blanco": {
+        card: "bg-gradient-to-br from-[#15803D] via-[#22C55E] to-slate-100 text-slate-950 border border-emerald-600/30",
+        track: "bg-slate-950/15",
+        bar: "bg-emerald-950",
+        badge: "bg-emerald-950/85 text-white",
+        btn: "bg-emerald-950/85 hover:bg-emerald-950 text-white"
+      },
+      "azul-bancario": {
+        card: "bg-gradient-to-br from-blue-700 to-blue-950 text-white",
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      },
+      "rojo-clasico": {
+        card: "bg-gradient-to-br from-rose-600 to-red-950 text-white",
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      },
+      "negro-titanio": {
+        card: "bg-gradient-to-br from-slate-700 to-slate-950 text-white",
+        track: "bg-white/15",
+        bar: "bg-white",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      }
+    };
+
+    function getCardTheme(colorKey) {
+      if (CARD_THEMES[colorKey]) return CARD_THEMES[colorKey];
+      return {
+        card: `bg-gradient-to-br ${colorKey || "from-blue-700 to-blue-900"} text-white`,
+        track: "bg-black/25",
+        bar: "bg-white",
+        badge: "bg-white/20 text-white",
+        btn: "bg-white/20 hover:bg-white/30 text-white"
+      };
+    }
+
     function getTodayISO() {
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
@@ -555,8 +693,8 @@
       quincenaEnd: defaultPeriod.end,
       expenses: [],
       cards: [
-        { id: "c1", alias: "BBVA Azul", last4: "4512", limit: 25000, cutoff: 18, payDay: 8, balance: 3200, color: "from-blue-700 to-blue-900" },
-        { id: "c2", alias: "Nu Crédito", last4: "8890", limit: 15000, cutoff: 5, payDay: 25, balance: 1450, color: "from-purple-600 to-indigo-900" }
+        { id: "c1", alias: "Nu Crédito", last4: "8890", limit: 15000, cutoff: 5, payDay: 25, balance: 1450, color: "nu-morada" },
+        { id: "c2", alias: "Banamex Switch", last4: "4512", limit: 18000, cutoff: 16, payDay: 6, balance: 2100, color: "banamex-switch" }
       ],
       investments: [],
       goals: [
@@ -568,7 +706,6 @@
 
     let state = loadLocalState();
 
-    // Sincroniza únicamente el ahorro en metas en la gráfica de ahorro
     function syncCurrentMonthSnapshot() {
       if (!state.savingsHistory || typeof state.savingsHistory !== "object") {
         state.savingsHistory = {};
@@ -991,14 +1128,15 @@
       container.innerHTML = state.cards.map(c => {
         const usedPct = c.limit > 0 ? Math.min(100, Math.round((c.balance / c.limit) * 100)) : 0;
         const days = calcFinancingDays(Number(c.cutoff));
+        const theme = getCardTheme(c.color);
         return `
-          <div class="wallet-card p-4 rounded-3xl bg-gradient-to-br ${c.color} text-white shadow-md space-y-3">
+          <div class="wallet-card p-4 rounded-3xl ${theme.card} shadow-md space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-xs opacity-80">Crédito · Corte día ${c.cutoff} · Pago día ${c.payDay}</p>
+                <p class="text-xs opacity-80">Corte día ${c.cutoff} · Pago día ${c.payDay}</p>
                 <h4 class="text-base font-bold">${c.alias} <span class="text-xs font-normal opacity-80">•••• ${c.last4}</span></h4>
               </div>
-              <span class="text-[10px] px-2 py-1 rounded-full bg-white/20 font-semibold">~${days}d plazo</span>
+              <span class="text-[10px] px-2 py-1 rounded-full ${theme.badge} font-semibold">~${days}d plazo</span>
             </div>
             <div class="flex items-end justify-between">
               <div>
@@ -1010,12 +1148,15 @@
                 <p class="text-xs font-semibold">${formatMoney(Math.max(0, c.limit - c.balance))}</p>
               </div>
             </div>
-            <div class="w-full bg-black/25 h-1.5 rounded-full overflow-hidden">
-              <div class="bg-white h-full" style="width: ${usedPct}%"></div>
+            <div class="w-full ${theme.track} h-1.5 rounded-full overflow-hidden">
+              <div class="${theme.bar} h-full" style="width: ${usedPct}%"></div>
             </div>
-            <div class="flex justify-between pt-1 text-[11px]">
-              <button onclick="payCard('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-medium">Registrar Abono</button>
-              <button onclick="deleteCard('${c.id}')" class="opacity-70 hover:opacity-100">Eliminar</button>
+            <div class="flex items-center justify-between pt-1 text-[11px]">
+              <div class="flex gap-1.5">
+                <button onclick="payCard('${c.id}')" class="px-2.5 py-1 rounded-lg ${theme.btn} font-medium">Registrar Abono</button>
+                <button onclick="editCard('${c.id}')" class="px-2.5 py-1 rounded-lg ${theme.btn} font-medium">✏️ Editar</button>
+              </div>
+              <button onclick="deleteCard('${c.id}')" class="opacity-75 hover:opacity-100 font-medium">Eliminar</button>
             </div>
           </div>
         `;
@@ -1134,7 +1275,47 @@
       document.getElementById("expScheduled").checked = false;
       document.getElementById("expenseModal").classList.remove("hidden");
     };
-    window.openCardModal = () => document.getElementById("cardModal").classList.remove("hidden");
+
+    window.updateCardPreview = () => {
+      const colorKey = document.getElementById("cardColor").value;
+      const alias = document.getElementById("cardAlias").value.trim() || "Vista previa del plástico";
+      const last4 = document.getElementById("cardLast4").value.trim() || "1234";
+      const theme = getCardTheme(colorKey);
+      const preview = document.getElementById("cardStylePreview");
+      preview.className = `p-3.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all shadow-sm ${theme.card}`;
+      preview.innerHTML = `<span>${alias}</span><span>•••• ${last4}</span>`;
+    };
+
+    window.openCardModal = () => {
+      document.getElementById("editingCardId").value = "";
+      document.getElementById("cardModalTitle").textContent = "Agregar Tarjeta (Solo Alias y Cortes)";
+      document.getElementById("cardAlias").value = "";
+      document.getElementById("cardLast4").value = "";
+      document.getElementById("cardLimit").value = "";
+      document.getElementById("cardCutoff").value = "";
+      document.getElementById("cardPayDay").value = "";
+      document.getElementById("cardBalance").value = "";
+      document.getElementById("cardColor").value = "banamex-switch";
+      updateCardPreview();
+      document.getElementById("cardModal").classList.remove("hidden");
+    };
+
+    window.editCard = (id) => {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      document.getElementById("editingCardId").value = card.id;
+      document.getElementById("cardModalTitle").textContent = `Editar ${card.alias}`;
+      document.getElementById("cardAlias").value = card.alias;
+      document.getElementById("cardLast4").value = card.last4;
+      document.getElementById("cardLimit").value = card.limit;
+      document.getElementById("cardCutoff").value = card.cutoff;
+      document.getElementById("cardPayDay").value = card.payDay;
+      document.getElementById("cardBalance").value = card.balance;
+      document.getElementById("cardColor").value = CARD_THEMES[card.color] ? card.color : "azul-bancario";
+      updateCardPreview();
+      document.getElementById("cardModal").classList.remove("hidden");
+    };
+
     window.openInvestModal = () => document.getElementById("investModal").classList.remove("hidden");
     window.openGoalModal = () => document.getElementById("goalModal").classList.remove("hidden");
     window.openSettingsModal = () => {
@@ -1232,6 +1413,7 @@
     };
 
     window.saveCard = () => {
+      const editingId = document.getElementById("editingCardId").value;
       const alias = document.getElementById("cardAlias").value.trim();
       const last4 = document.getElementById("cardLast4").value.trim() || "0000";
       const limit = parseFloat(document.getElementById("cardLimit").value) || 10000;
@@ -1241,7 +1423,16 @@
       const color = document.getElementById("cardColor").value;
 
       if (!alias) return alert("Escribe un alias para la tarjeta.");
-      state.cards.push({ id: "c_" + Date.now(), alias, last4, limit, cutoff, payDay, balance, color });
+
+      if (editingId) {
+        const idx = state.cards.findIndex(c => c.id === editingId);
+        if (idx !== -1) {
+          state.cards[idx] = { ...state.cards[idx], alias, last4, limit, cutoff, payDay, balance, color };
+        }
+      } else {
+        state.cards.push({ id: "c_" + Date.now(), alias, last4, limit, cutoff, payDay, balance, color });
+      }
+
       closeModal("cardModal");
       persistState();
     };
