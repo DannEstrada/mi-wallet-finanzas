@@ -281,44 +281,41 @@
     </div>
   </nav>
 
-  <!-- MODAL: NUEVO GASTO / GASTO UBICADO CON FECHA -->
+  <!-- MODAL: NUEVO GASTO CON CLASIFICACIÓN AUTOMÁTICA -->
   <div id="expenseModal" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Registrar o Apartar Gasto</h3>
+        <h3 class="font-bold text-base">Registrar o apartar gasto</h3>
         <button onclick="closeModal('expenseModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
-        <input type="text" id="expTitle" placeholder="Concepto (ej. Luz, Internet, Súper, Gasolina)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[10px] text-slate-400">Concepto o motivo</label>
+            <span id="autoCategoryBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 font-medium">Auto: Gustos</span>
+          </div>
+          <input type="text" id="expTitle" oninput="previewAutoCategory()" placeholder="Ej. Uber, Luz, Súper, Café, Amazon..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] text-slate-400">Monto ($)</label>
             <input type="number" id="expAmount" placeholder="0.00" class="w-full mt-0.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
           <div>
-            <label class="text-[10px] text-slate-400">Fecha del gasto</label>
+            <label class="text-[10px] text-slate-400">Fecha</label>
             <input type="date" id="expDateInput" class="w-full mt-0.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="expCategory" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-            <option value="Servicios">💡 Servicios / Fijos</option>
-            <option value="Comida">🍔 Comida / Súper</option>
-            <option value="Transporte">⛽ Transporte</option>
-            <option value="Hormiga">🐜 Gasto Hormiga</option>
-            <option value="Gustos">🛍️ Gustos / Otros</option>
-          </select>
-          <select id="expMethod" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></select>
+        <div>
+          <label class="text-[10px] text-slate-400">Forma de pago</label>
+          <select id="expMethod" class="w-full mt-0.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></select>
         </div>
-        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
-          <input type="checkbox" id="expScheduled" class="w-4 h-4 accent-amber-500" />
-          <div>
-            <p class="text-xs font-semibold text-amber-700 dark:text-amber-300">⏳ Gasto ubicado / programado (aún no pagado)</p>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400">Aparta el dinero de tu quincena desde hoy; se cargará a tu tarjeta hasta que lo marques pagado.</p>
-          </div>
+        <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
+          <input type="checkbox" id="expScheduled" class="w-4 h-4 accent-amber-500 shrink-0" />
+          <span class="text-xs font-medium text-amber-700 dark:text-amber-300">⏳ Gasto programado (apartar saldo)</span>
         </label>
       </div>
-      <button onclick="saveExpense()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar en Quincena</button>
+      <button onclick="saveExpense()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar</button>
     </div>
   </div>
 
@@ -326,7 +323,7 @@
   <div id="quincenaModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Periodo e Ingreso de Quincena</h3>
+        <h3 class="font-bold text-base">Periodo e ingreso de quincena</h3>
         <button onclick="closeModal('quincenaModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
@@ -344,9 +341,8 @@
             <input type="date" id="inpQuincenaEnd" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
           </div>
         </div>
-        <p class="text-[11px] text-slate-400">Los días restantes y tu presupuesto diario se calcularán automáticamente desde hoy hasta tu fecha fin.</p>
       </div>
-      <button onclick="saveQuincena()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Periodo</button>
+      <button onclick="saveQuincena()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar periodo</button>
     </div>
   </div>
 
@@ -354,49 +350,49 @@
   <div id="cardModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base" id="cardModalTitle">Agregar Tarjeta (Solo Alias y Cortes)</h3>
+        <h3 class="font-bold text-base" id="cardModalTitle">Agregar tarjeta</h3>
         <button onclick="closeModal('cardModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <p class="text-[11px] text-slate-400">Por seguridad nunca ingreses los 16 dígitos ni el CVV.</p>
       <input type="hidden" id="editingCardId" value="" />
       <div class="space-y-3">
-        <input type="text" id="cardAlias" oninput="updateCardPreview()" placeholder="Alias (ej. Banamex Switch, Nu, DiDi, BanCoppel)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input type="text" id="cardAlias" oninput="updateCardPreview()" placeholder="Alias (ej. Banamex switch, Nu, Didi, Bancoppel)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="cardLast4" oninput="updateCardPreview()" maxlength="4" placeholder="Últimos 4 dígitos" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input type="number" id="cardLimit" placeholder="Límite crédito ($)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="text-[10px] text-slate-400">Día Corte</label>
+            <label class="text-[10px] text-slate-400">Día corte</label>
             <input type="number" id="cardCutoff" min="1" max="31" placeholder="15" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
           <div>
-            <label class="text-[10px] text-slate-400">Día Pago</label>
+            <label class="text-[10px] text-slate-400">Día pago</label>
             <input type="number" id="cardPayDay" min="1" max="31" placeholder="5" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
           <div>
-            <label class="text-[10px] text-slate-400">Saldo Actual</label>
+            <label class="text-[10px] text-slate-400">Saldo actual</label>
             <input type="number" id="cardBalance" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
         </div>
         <div>
-          <label class="text-[10px] text-slate-400">Diseño / Color de Tarjeta</label>
+          <label class="text-[10px] text-slate-400">Diseño / color de tarjeta</label>
           <select id="cardColor" onchange="updateCardPreview()" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-            <option value="banamex-switch">🔷 Banamex Switch — Azul Marino / Cian / Rojo</option>
+            <option value="banamex-switch">🔷 Banamex switch — Azul marino / cian / rojo</option>
             <option value="nu-morada">🟣 Nu — Morada</option>
-            <option value="didi-dorada-naranja">🟠 DiDi — Dorada / Naranja</option>
-            <option value="bancoppel-azul-metalico">🔵 BanCoppel — Azul Metálico</option>
-            <option value="klar-verde-transparencia">🟢 Klar — Verde Transparencia</option>
-            <option value="mp-negra-celeste">💠 Mercado Pago — Negra / Azul Celeste</option>
-            <option value="coppel-amarilla">🟡 Departamental Coppel — Amarilla</option>
-            <option value="liverpool-rosa">🌸 Departamental Liverpool — Rosa</option>
-            <option value="amazon-carne-azul">📦 Amazon (Simulada) — Carne y Azul</option>
-            <option value="mp-dept-carne-azul">🛒 Mercado Pago Dept. (Simulada) — Carne y Azul</option>
-            <option value="plata-naranja-plata">🥈 Banco Plata — Naranja / Plata</option>
-            <option value="cpm-verde-blanco">🏦 Caja Popular Mexicana (Préstamos) — Verde / Blanco</option>
-            <option value="azul-bancario">🏦 Azul Bancario Clásico (BBVA / Banamex)</option>
-            <option value="rojo-clasico">🔴 Rojo Clásico (Santander / HSBC)</option>
-            <option value="negro-titanio">⚫ Negro Titanio</option>
+            <option value="didi-dorada-naranja">🟠 Didi — Dorada / naranja</option>
+            <option value="bancoppel-azul-metalico">🔵 Bancoppel — Azul metálico</option>
+            <option value="klar-verde-transparencia">🟢 Klar — Verde transparencia</option>
+            <option value="mp-negra-celeste">💠 Mercado pago — Negra / azul celeste</option>
+            <option value="coppel-amarilla">🟡 Departamental coppel — Amarilla</option>
+            <option value="liverpool-rosa">🌸 Departamental liverpool — Rosa</option>
+            <option value="amazon-carne-azul">📦 Amazon (simulada) — Carne y azul</option>
+            <option value="mp-dept-carne-azul">🛒 Mercado pago dept. (simulada) — Carne y azul</option>
+            <option value="plata-naranja-plata">🥈 Banco plata — Naranja / plata</option>
+            <option value="cpm-verde-blanco">🏦 Caja popular mexicana (préstamos) — Verde / blanco</option>
+            <option value="azul-bancario">🏦 Azul bancario clásico (Bbva / Banamex)</option>
+            <option value="rojo-clasico">🔴 Rojo clásico (Santander / Hsbc)</option>
+            <option value="negro-titanio">⚫ Negro titanio</option>
           </select>
         </div>
         <!-- VISTA PREVIA DEL DISEÑO DE TARJETA -->
@@ -405,7 +401,7 @@
           <span>•••• 1234</span>
         </div>
       </div>
-      <button onclick="saveCard()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar Tarjeta</button>
+      <button onclick="saveCard()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Guardar tarjeta</button>
     </div>
   </div>
 
@@ -413,15 +409,15 @@
   <div id="investModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Registrar Inversión</h3>
+        <h3 class="font-bold text-base">Registrar inversión</h3>
         <button onclick="closeModal('investModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
-        <input type="text" id="invName" placeholder="Instrumento (ej. CETES 28d, Nu Cajita, S&P 500)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input type="text" id="invName" placeholder="Instrumento (ej. Cetes 28d, Nu cajita, S&p 500)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input type="number" id="invAmount" placeholder="Capital invertido ($)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input type="text" id="invRate" placeholder="Rendimiento anual est. (ej. 10.5%)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
-      <button onclick="saveInvestment()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Guardar Inversión</button>
+      <button onclick="saveInvestment()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Guardar inversión</button>
     </div>
   </div>
 
@@ -429,13 +425,13 @@
   <div id="goalModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Nueva Meta de Ahorro</h3>
+        <h3 class="font-bold text-base">Nueva meta de ahorro</h3>
         <button onclick="closeModal('goalModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
         <div>
           <label class="text-[11px] text-slate-400">¿Para qué es este ahorro?</label>
-          <input type="text" id="goalName" placeholder="Ej. Viaje, Fondo Emergencia, Auto, Tatuaje" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <input type="text" id="goalName" placeholder="Ej. Viaje, Fondo emergencia, Auto, Tatuaje" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -450,10 +446,9 @@
         <div>
           <label class="text-[11px] text-slate-400">¿Cuánto ingresarás por quincena? ($)</label>
           <input type="number" id="goalQuincenal" placeholder="Ej. 1500" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-          <p class="text-[10px] text-slate-400 mt-1">Calcularemos en automático en cuántas quincenas y en qué fecha lograrás tu meta.</p>
         </div>
       </div>
-      <button onclick="saveGoal()" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm">Guardar Meta</button>
+      <button onclick="saveGoal()" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm">Guardar meta</button>
     </div>
   </div>
 
@@ -461,7 +456,7 @@
   <div id="settingsModal" class="fixed inset-0 z-40 bg-black/60 hidden flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Seguridad y Sincronización</h3>
+        <h3 class="font-bold text-base">Seguridad y sincronización</h3>
         <button onclick="closeModal('settingsModal')" class="text-slate-400 text-xl">&times;</button>
       </div>
 
@@ -485,7 +480,7 @@
       <!-- CAMBIAR NIP -->
       <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold">Bloqueo Rápido por NIP</p>
+          <p class="text-xs font-bold">Bloqueo rápido por NIP</p>
           <label class="text-xs flex items-center gap-1.5">
             <input type="checkbox" id="togglePinCheck" onchange="togglePinEnabled()" /> Activo
           </label>
@@ -498,7 +493,7 @@
 
       <!-- RESPALDO JSON -->
       <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2">
-        <p class="text-xs font-bold">Respaldo Local Manual (JSON)</p>
+        <p class="text-xs font-bold">Respaldo local manual (JSON)</p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="exportBackup()" class="py-2 rounded-xl bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">⬇️ Descargar JSON</button>
           <label class="py-2 rounded-xl bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold text-center cursor-pointer">
@@ -541,6 +536,59 @@
     let savingsChartInstance = null;
     let investmentsChartInstance = null;
     let pinBuffer = "";
+
+    // NORMALIZACIÓN DE TEXTO: Primera letra mayúscula y las demás minúsculas
+    function formatSentenceCase(str) {
+      if (!str) return "";
+      const clean = String(str).trim().replace(/\s+/g, " ");
+      if (!clean) return "";
+      return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+    }
+
+    // CLASIFICADOR AUTOMÁTICO EN SEGUNDO PLANO POR MOTIVO O HISTORIAL
+    function autoClassifyExpense(rawTitle) {
+      const normalized = (rawTitle || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+
+      if (!normalized) return "Gustos";
+
+      // 1. Revisa si el usuario ya registró un concepto igual antes
+      const pastMatch = (state.expenses || []).find(
+        (e) => (e.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === normalized
+      );
+      if (pastMatch && pastMatch.category) return pastMatch.category;
+
+      // 2. Reglas inteligentes por palabras clave en México
+      const rules = [
+        {
+          category: "Transporte",
+          keywords: ["uber", "didi", "cabify", "indrive", "taxi", "gasolina", "gas", "caseta", "tag", "pase", "metro", "mexibus", "camion", "combi", "pasaje", "estacionamiento", "pension", "verificacion", "tenencia", "llanta", "mecanico", "lavado"]
+        },
+        {
+          category: "Servicios",
+          keywords: ["luz", "cfe", "agua", "internet", "izzi", "telmex", "totalplay", "megacable", "celular", "telcel", "at&t", "movistar", "plan", "renta", "mantenimiento", "predial", "limpieza", "aseo", "gas estacionario", "seguro", "colegiatura", "escuela", "gym", "gimnasio", "medicamento", "doctor", "dentista", "veterinario", "vacuna", "barf", "croquetas"]
+        },
+        {
+          category: "Comida",
+          keywords: ["super", "despensa", "walmart", "soriana", "chedraui", "aurrera", "costco", "sams", "mercado", "verdura", "fruta", "carne", "pollo", "tortillas", "pan", "leche", "huevo", "comida", "desayuno", "cena", "restaurante", "ubereats", "didi food", "rappi", "pizza", "hamburguesa", "sushi"]
+        },
+        {
+          category: "Hormiga",
+          keywords: ["cafe", "starbucks", "oxxo", "seven", "7 eleven", "antojo", "tacos", "taco", "tamales", "elote", "esquites", "refresco", "coca", "agua embotellada", "papas", "dulces", "chicle", "propina", "envio", "cigarros", "cerveza", "chela", "snack"]
+        }
+      ];
+
+      for (const rule of rules) {
+        if (rule.keywords.some((kw) => normalized.includes(kw))) {
+          return rule.category;
+        }
+      }
+
+      return "Gustos";
+    }
 
     // CATÁLOGO DE TEMAS VISUALES POR MARCA DE TARJETA
     const CARD_THEMES = {
@@ -693,8 +741,8 @@
       quincenaEnd: defaultPeriod.end,
       expenses: [],
       cards: [
-        { id: "c1", alias: "Nu Crédito", last4: "8890", limit: 15000, cutoff: 5, payDay: 25, balance: 1450, color: "nu-morada" },
-        { id: "c2", alias: "Banamex Switch", last4: "4512", limit: 18000, cutoff: 16, payDay: 6, balance: 2100, color: "banamex-switch" }
+        { id: "c1", alias: "Nu crédito", last4: "8890", limit: 15000, cutoff: 5, payDay: 25, balance: 1450, color: "nu-morada" },
+        { id: "c2", alias: "Banamex switch", last4: "4512", limit: 18000, cutoff: 16, payDay: 6, balance: 2100, color: "banamex-switch" }
       ],
       investments: [],
       goals: [
@@ -778,7 +826,6 @@
       }
 
       if (user) {
-        console.log("Usuario autenticado UID:", user.uid);
         document.getElementById("authBanner").classList.add("hidden");
         document.getElementById("userEmailLabel").textContent = user.email;
         document.getElementById("settingsAuthStatus").textContent = `Conectado como ${user.email}`;
@@ -932,7 +979,8 @@
       const ctx = document.getElementById("expensesChart");
       const totals = {};
       state.expenses.forEach(e => {
-        totals[e.category] = (totals[e.category] || 0) + Number(e.amount);
+        const cat = formatSentenceCase(e.category || "Gustos");
+        totals[cat] = (totals[cat] || 0) + Number(e.amount);
       });
 
       const labels = Object.keys(totals);
@@ -969,7 +1017,7 @@
       const ctx = document.getElementById("savingsHistoryChart");
       if (!ctx) return;
 
-      const monthNames = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+      const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
       const now = new Date();
       const labels = [];
       const values = [];
@@ -1028,7 +1076,7 @@
       const ctx = document.getElementById("investmentsChart");
       if (!ctx) return;
 
-      const labels = state.investments.map(i => i.name);
+      const labels = state.investments.map(i => formatSentenceCase(i.name));
       const data = state.investments.map(i => Number(i.amount || 0));
 
       if (investmentsChartInstance) investmentsChartInstance.destroy();
@@ -1073,14 +1121,17 @@
 
       list.innerHTML = sorted.map((e) => {
         const isScheduled = e.status === "scheduled";
+        const displayTitle = formatSentenceCase(e.title);
+        const displayCategory = formatSentenceCase(e.category);
+        const displayMethod = formatSentenceCase(e.method);
         return `
           <div class="flex items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-800/80 last:border-0 gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <p class="font-medium text-xs truncate">${e.category === "Hormiga" ? "🐜 " : ""}${e.title}</p>
+                <p class="font-medium text-xs truncate">${displayCategory === "Hormiga" ? "🐜 " : ""}${displayTitle}</p>
                 ${isScheduled ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-300 font-semibold">⏳ Programado</span>` : ""}
               </div>
-              <p class="text-[10px] text-slate-400">${formatShortDate(e.date)} · ${e.category} · ${e.method}</p>
+              <p class="text-[10px] text-slate-400">${formatShortDate(e.date)} · ${displayCategory} · ${displayMethod}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-bold text-xs ${isScheduled ? "text-amber-500" : "text-rose-500"}">-${formatMoney(e.amount)}</span>
@@ -1121,7 +1172,7 @@
       });
 
       if (bestCard) {
-        document.getElementById("bestCardName").textContent = `${bestCard.alias} (••${bestCard.last4})`;
+        document.getElementById("bestCardName").textContent = `${formatSentenceCase(bestCard.alias)} (••${bestCard.last4})`;
         document.getElementById("bestCardReason").textContent = `Corta el día ${bestCard.cutoff} · Te da ~${maxDays} días para pagar`;
       }
 
@@ -1129,12 +1180,13 @@
         const usedPct = c.limit > 0 ? Math.min(100, Math.round((c.balance / c.limit) * 100)) : 0;
         const days = calcFinancingDays(Number(c.cutoff));
         const theme = getCardTheme(c.color);
+        const displayAlias = formatSentenceCase(c.alias);
         return `
           <div class="wallet-card p-4 rounded-3xl ${theme.card} shadow-md space-y-3">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-xs opacity-80">Corte día ${c.cutoff} · Pago día ${c.payDay}</p>
-                <h4 class="text-base font-bold">${c.alias} <span class="text-xs font-normal opacity-80">•••• ${c.last4}</span></h4>
+                <h4 class="text-base font-bold">${displayAlias} <span class="text-xs font-normal opacity-80">•••• ${c.last4}</span></h4>
               </div>
               <span class="text-[10px] px-2 py-1 rounded-full ${theme.badge} font-semibold">~${days}d plazo</span>
             </div>
@@ -1153,7 +1205,7 @@
             </div>
             <div class="flex items-center justify-between pt-1 text-[11px]">
               <div class="flex gap-1.5">
-                <button onclick="payCard('${c.id}')" class="px-2.5 py-1 rounded-lg ${theme.btn} font-medium">Registrar Abono</button>
+                <button onclick="payCard('${c.id}')" class="px-2.5 py-1 rounded-lg ${theme.btn} font-medium">Registrar abono</button>
                 <button onclick="editCard('${c.id}')" class="px-2.5 py-1 rounded-lg ${theme.btn} font-medium">✏️ Editar</button>
               </div>
               <button onclick="deleteCard('${c.id}')" class="opacity-75 hover:opacity-100 font-medium">Eliminar</button>
@@ -1192,7 +1244,7 @@
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2.5 border border-slate-200/60 dark:border-slate-700/50">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="text-sm font-bold">${g.name}</span>
+                  <span class="text-sm font-bold">${formatSentenceCase(g.name)}</span>
                   <p class="text-[11px] text-purple-600 dark:text-purple-400 font-medium">${etaText}</p>
                 </div>
                 <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300">${pct}%</span>
@@ -1222,13 +1274,13 @@
       renderInvestmentsChart();
 
       if (!state.investments.length) {
-        document.getElementById("investmentsList").innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Aún no has agregado instrumentos de inversión (CETES, Cajita, ETFs, etc.).</p>`;
+        document.getElementById("investmentsList").innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Aún no has agregado instrumentos de inversión (Cetes, Cajita, Etfs, etc.).</p>`;
       } else {
         document.getElementById("investmentsList").innerHTML = state.investments.map(i => `
           <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
             <div>
-              <p class="text-xs font-bold">${i.name}</p>
-              <p class="text-[10px] text-emerald-500 font-medium">${i.rate}</p>
+              <p class="text-xs font-bold">${formatSentenceCase(i.name)}</p>
+              <p class="text-[10px] text-emerald-500 font-medium">${formatSentenceCase(i.rate)}</p>
             </div>
             <div class="flex items-center gap-2.5">
               <span class="text-xs font-bold">${formatMoney(i.amount)}</span>
@@ -1242,8 +1294,11 @@
 
     function populateMethodSelect() {
       const sel = document.getElementById("expMethod");
-      const cardOptions = state.cards.map(c => `<option value="${c.alias}">💳 ${c.alias}</option>`).join("");
-      sel.innerHTML = `<option value="Débito / Efectivo">💵 Débito / Efectivo</option>${cardOptions}`;
+      const cardOptions = state.cards.map(c => {
+        const formatted = formatSentenceCase(c.alias);
+        return `<option value="${formatted}">💳 ${formatted}</option>`;
+      }).join("");
+      sel.innerHTML = `<option value="Débito / efectivo">💵 Débito / efectivo</option>${cardOptions}`;
     }
 
     // ACCIONES DE USUARIO
@@ -1270,15 +1325,32 @@
       renderAll();
     };
 
+    window.previewAutoCategory = () => {
+      const val = document.getElementById("expTitle").value;
+      const detected = autoClassifyExpense(val);
+      const icons = {
+        Transporte: "⛽",
+        Servicios: "💡",
+        Comida: "🍔",
+        Hormiga: "🐜",
+        Gustos: "🛍️"
+      };
+      document.getElementById("autoCategoryBadge").textContent = `${icons[detected] || "🛍️"} Auto: ${detected}`;
+    };
+
     window.openExpenseModal = () => {
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "";
       document.getElementById("expDateInput").value = getTodayISO();
       document.getElementById("expScheduled").checked = false;
+      previewAutoCategory();
       document.getElementById("expenseModal").classList.remove("hidden");
     };
 
     window.updateCardPreview = () => {
       const colorKey = document.getElementById("cardColor").value;
-      const alias = document.getElementById("cardAlias").value.trim() || "Vista previa del plástico";
+      const rawAlias = document.getElementById("cardAlias").value.trim();
+      const alias = rawAlias ? formatSentenceCase(rawAlias) : "Vista previa del plástico";
       const last4 = document.getElementById("cardLast4").value.trim() || "1234";
       const theme = getCardTheme(colorKey);
       const preview = document.getElementById("cardStylePreview");
@@ -1288,7 +1360,7 @@
 
     window.openCardModal = () => {
       document.getElementById("editingCardId").value = "";
-      document.getElementById("cardModalTitle").textContent = "Agregar Tarjeta (Solo Alias y Cortes)";
+      document.getElementById("cardModalTitle").textContent = "Agregar tarjeta";
       document.getElementById("cardAlias").value = "";
       document.getElementById("cardLast4").value = "";
       document.getElementById("cardLimit").value = "";
@@ -1304,8 +1376,8 @@
       const card = state.cards.find(c => c.id === id);
       if (!card) return;
       document.getElementById("editingCardId").value = card.id;
-      document.getElementById("cardModalTitle").textContent = `Editar ${card.alias}`;
-      document.getElementById("cardAlias").value = card.alias;
+      document.getElementById("cardModalTitle").textContent = `Editar ${formatSentenceCase(card.alias)}`;
+      document.getElementById("cardAlias").value = formatSentenceCase(card.alias);
       document.getElementById("cardLast4").value = card.last4;
       document.getElementById("cardLimit").value = card.limit;
       document.getElementById("cardCutoff").value = card.cutoff;
@@ -1331,11 +1403,12 @@
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
     window.saveExpense = () => {
-      const title = document.getElementById("expTitle").value.trim();
+      const rawTitle = document.getElementById("expTitle").value;
+      const title = formatSentenceCase(rawTitle);
       const amount = parseFloat(document.getElementById("expAmount").value);
       const dateVal = document.getElementById("expDateInput").value || getTodayISO();
-      const category = document.getElementById("expCategory").value;
-      const method = document.getElementById("expMethod").value;
+      const category = autoClassifyExpense(title);
+      const method = formatSentenceCase(document.getElementById("expMethod").value);
       const isScheduled = document.getElementById("expScheduled").checked;
 
       if (!title || isNaN(amount) || amount <= 0) return alert("Ingresa un concepto y monto válido.");
@@ -1351,7 +1424,7 @@
       });
 
       if (!isScheduled) {
-        const card = state.cards.find(c => c.alias === method);
+        const card = state.cards.find(c => formatSentenceCase(c.alias) === method);
         if (card) card.balance = Number(card.balance) + amount;
       }
 
@@ -1365,7 +1438,7 @@
       const item = state.expenses.find(e => e.id === id);
       if (!item || item.status !== "scheduled") return;
       item.status = "paid";
-      const card = state.cards.find(c => c.alias === item.method);
+      const card = state.cards.find(c => formatSentenceCase(c.alias) === formatSentenceCase(item.method));
       if (card) card.balance = Number(card.balance) + Number(item.amount);
       persistState();
     };
@@ -1373,10 +1446,10 @@
     window.quickHormiga = (title, amount) => {
       state.expenses.push({
         id: "e_" + Date.now(),
-        title,
+        title: formatSentenceCase(title),
         amount,
         category: "Hormiga",
-        method: "Débito / Efectivo",
+        method: "Débito / efectivo",
         date: getTodayISO(),
         status: "paid"
       });
@@ -1386,7 +1459,7 @@
     window.deleteExpense = (id) => {
       const item = state.expenses.find(e => e.id === id);
       if (item && item.status !== "scheduled") {
-        const card = state.cards.find(c => c.alias === item.method);
+        const card = state.cards.find(c => formatSentenceCase(c.alias) === formatSentenceCase(item.method));
         if (card) card.balance = Math.max(0, Number(card.balance) - Number(item.amount));
       }
       state.expenses = state.expenses.filter(e => e.id !== id);
@@ -1414,7 +1487,7 @@
 
     window.saveCard = () => {
       const editingId = document.getElementById("editingCardId").value;
-      const alias = document.getElementById("cardAlias").value.trim();
+      const alias = formatSentenceCase(document.getElementById("cardAlias").value);
       const last4 = document.getElementById("cardLast4").value.trim() || "0000";
       const limit = parseFloat(document.getElementById("cardLimit").value) || 10000;
       const cutoff = parseInt(document.getElementById("cardCutoff").value, 10) || 15;
@@ -1440,7 +1513,7 @@
     window.payCard = (id) => {
       const card = state.cards.find(c => c.id === id);
       if (!card) return;
-      const amount = parseFloat(prompt(`¿Cuánto abonaste a ${card.alias}?`, card.balance));
+      const amount = parseFloat(prompt(`¿Cuánto abonaste a ${formatSentenceCase(card.alias)}?`, card.balance));
       if (!isNaN(amount) && amount > 0) {
         card.balance = Math.max(0, Number(card.balance) - amount);
         persistState();
@@ -1455,9 +1528,9 @@
     };
 
     window.saveInvestment = () => {
-      const name = document.getElementById("invName").value.trim();
+      const name = formatSentenceCase(document.getElementById("invName").value);
       const amount = parseFloat(document.getElementById("invAmount").value);
-      const rate = document.getElementById("invRate").value.trim() || "Variable";
+      const rate = formatSentenceCase(document.getElementById("invRate").value) || "Variable";
       if (!name || isNaN(amount)) return;
       state.investments.push({ id: "i_" + Date.now(), name, amount, rate });
       document.getElementById("invName").value = "";
@@ -1470,7 +1543,7 @@
     window.updateInvestmentAmount = (id) => {
       const inv = state.investments.find(i => i.id === id);
       if (!inv) return;
-      const amount = parseFloat(prompt(`Nuevo saldo actual para "${inv.name}":`, inv.amount));
+      const amount = parseFloat(prompt(`Nuevo saldo actual para "${formatSentenceCase(inv.name)}":`, inv.amount));
       if (!isNaN(amount) && amount >= 0) {
         inv.amount = amount;
         persistState();
@@ -1483,7 +1556,7 @@
     };
 
     window.saveGoal = () => {
-      const name = document.getElementById("goalName").value.trim();
+      const name = formatSentenceCase(document.getElementById("goalName").value);
       const target = parseFloat(document.getElementById("goalTarget").value);
       const saved = parseFloat(document.getElementById("goalSaved").value) || 0;
       const quincenalAmount = parseFloat(document.getElementById("goalQuincenal").value) || 0;
@@ -1507,7 +1580,7 @@
     window.addGoalFunds = (id) => {
       const goal = state.goals.find(g => g.id === id);
       if (!goal) return;
-      const amount = parseFloat(prompt(`¿Cuánto deseas abonar a "${goal.name}"?`, goal.quincenalAmount || ""));
+      const amount = parseFloat(prompt(`¿Cuánto deseas abonar a "${formatSentenceCase(goal.name)}"?`, goal.quincenalAmount || ""));
       if (!isNaN(amount) && amount > 0) {
         goal.saved += amount;
         persistState();
